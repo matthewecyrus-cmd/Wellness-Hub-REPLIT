@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#161f2c" />
+<title>Employee Wellness Hub</title>
+<style>
+  :root {
+    --bg: #161f2c;
+    --bg-elev: #1c2a3a;
+    --card: #1c2a3a;
+    --card-2: #213245;
+    --border: #2a3b4f;
+    --primary: #2dd4bf;
+    --primary-700: #14b8a6;
+    --primary-ink: #042f2a;
+    --fg: #eef6fb;
+    --muted: #93acc2;
+    --danger: #f87171;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --maxw: 540px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 84px;
+  }
+  a { color: var(--primary); text-decoration: none; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
+
+  /* Header */
+  header.app {
+    position: sticky; top: 0; z-index: 30;
+    background: linear-gradient(180deg, rgba(22,31,44,.98), rgba(22,31,44,.92));
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .head-inner { display: flex; align-items: center; gap: 12px; padding: 14px 16px; max-width: var(--maxw); margin: 0 auto; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto;
+    background: linear-gradient(135deg, var(--primary), #16a394);
+    display: grid; place-items: center; color: var(--primary-ink);
+  }
+  .head-titles { min-width: 0; }
+  .head-titles h1 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  .head-titles p { font-size: 12px; margin: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Page */
+  main { padding-top: 18px; min-height: 60vh; }
+  .page-title { font-size: 22px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -.3px; }
+  .page-sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 22px 0 10px; font-weight: 700; }
+
+  /* Hero */
+  .hero {
+    background: radial-gradient(120% 140% at 0% 0%, rgba(45,212,191,.18), transparent 60%), var(--card);
+    border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 8px; box-shadow: var(--shadow);
+  }
+  .hero .eyebrow { color: var(--primary); font-weight: 700; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; }
+  .hero h2 { font-size: 24px; margin: 8px 0 6px; font-weight: 800; letter-spacing: -.4px; }
+  .hero .tagline { color: var(--muted); font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .stat { background: rgba(0,0,0,.18); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 20px; color: var(--primary); }
+  .stat span { font-size: 11px; color: var(--muted); }
+
+  /* Cards */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .card.tap { cursor: pointer; }
+  .card.tap:active { transform: scale(.985); }
+  .sec-card { display: flex; flex-direction: column; gap: 10px; min-height: 116px; }
+  .sec-dot { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; }
+  .sec-card h3 { font-size: 15px; margin: 0; font-weight: 700; }
+  .sec-card .go { margin-top: auto; color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 4px; }
+
+  /* List rows */
+  .row {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .row h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+  .meta { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; }
+  .meta .line { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .meta .line svg { flex: 0 0 auto; }
+  .desc { color: #c6d6e6; font-size: 14px; margin: 10px 0 0; white-space: pre-line; }
+
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(45,212,191,.14); color: var(--primary); border: 1px solid rgba(45,212,191,.25); }
+
+  /* Buttons */
+  .btn {
+    appearance: none; border: 1px solid var(--border); background: var(--card-2); color: var(--fg);
+    font: inherit; font-weight: 600; font-size: 14px; padding: 11px 14px; border-radius: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    transition: filter .12s ease, transform .1s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-700)); color: var(--primary-ink); border: none; }
+  .btn.ghost { background: transparent; }
+  .btn.sm { width: auto; padding: 8px 12px; font-size: 13px; }
+  .btn.danger { color: var(--danger); border-color: rgba(248,113,113,.35); background: rgba(248,113,113,.08); }
+  .btn-row { display: flex; gap: 8px; margin-top: 14px; }
+
+  /* Calendar menu */
+  .calwrap { position: relative; margin-top: 14px; }
+  .calmenu {
+    margin-top: 8px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .calmenu button {
+    width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--border);
+    color: var(--fg); font: inherit; padding: 12px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  }
+  .calmenu button:last-child { border-bottom: none; }
+  .calmenu button:active { background: rgba(255,255,255,.04); }
+
+  /* Blocks */
+  .block { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .block h4 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+  .block p { margin: 0; color: #c6d6e6; font-size: 14px; white-space: pre-line; }
+  .block .linkrow { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--primary); font-weight: 600; font-size: 14px; }
+
+  /* Empty */
+  .empty { text-align: center; color: var(--muted); padding: 40px 16px; }
+  .empty svg { opacity: .5; margin-bottom: 10px; }
+
+  /* Bottom nav */
+  nav.tabs {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    background: rgba(20,28,40,.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabs-inner { max-width: var(--maxw); margin: 0 auto; display: flex; }
+  .tab { flex: 1; background: none; border: none; color: var(--muted); font: inherit; font-size: 10px; font-weight: 600;
+    padding: 10px 4px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tab.active { color: var(--primary); }
+
+  /* Forms / Admin */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  input, textarea, select {
+    width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; font: inherit; font-size: 14px;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+  textarea { min-height: 84px; resize: vertical; }
+  .admin-item { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .admin-item .ai-main { flex: 1; min-width: 0; }
+  .admin-item .ai-main b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-item .ai-main small { color: var(--muted); font-size: 12px; }
+  .iconbtn { background: var(--card-2); border: 1px solid var(--border); color: var(--fg); border-radius: 9px; padding: 8px; cursor: pointer; display: grid; place-items: center; }
+  .iconbtn.danger { color: var(--danger); }
+  .admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
+  .admin-tabs button { white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .admin-tabs button.active { background: rgba(45,212,191,.14); color: var(--primary); border-color: rgba(45,212,191,.35); }
+
+  /* Modal */
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(4,9,16,.7); display: flex; align-items: flex-end; justify-content: center; }
+  .modal { background: var(--bg-elev); border: 1px solid var(--border); border-top-left-radius: 20px; border-top-right-radius: 20px; width: 100%; max-width: var(--maxw); max-height: 88vh; overflow-y: auto; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); box-shadow: var(--shadow); }
+  .modal h3 { margin: 0 0 16px; font-size: 18px; }
+  @media (min-width: 560px) { .overlay { align-items: center; } .modal { border-radius: 20px; } }
+
+  .banner { background: rgba(45,212,191,.1); border: 1px solid rgba(45,212,191,.3); color: var(--primary); border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header class="app">
+    <div class="head-inner">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      </div>
+      <div class="head-titles">
+        <h1>Employee Wellness Hub</h1>
+        <p id="head-theme">Wellness Month</p>
+      </div>
+    </div>
+  </header>
+
+  <main><div class="wrap" id="app"></div></main>
+
+  <nav class="tabs">
+    <div class="tabs-inner" id="tabs"></div>
+  </nav>
+
+  <div id="modal-root"></div>
+
+<script>
+/* =====================================================================
+   Employee Wellness Hub — self-contained, host-free single-file app.
+   No backend, no database, no external dependencies. Data lives in
+   the browser via localStorage. Works from file:// and any static host.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ----------------------------- Seed data ----------------------------- */
+  var SEED = {
+    sessions: [
+      { id: 4, title: "Health Coaching Session", date: "2026-06-16", startTime: "10:30", endTime: "11:30", location: "Conference Room B", description: "1-on-1 support to focus on your healthiest next step. Meet with Matthew Cyrus to discuss your personal wellness goals. Call or text to schedule: (469) 636-6066", sortOrder: 1 },
+      { id: 5, title: "Health Coaching Session", date: "2026-06-16", startTime: "14:30", endTime: "15:30", location: "Conference Room B", description: "1-on-1 support to focus on your healthiest next step. Meet with Matthew Cyrus to discuss your personal wellness goals. Call or text to schedule: (469) 636-6066", sortOrder: 2 },
+      { id: 6, title: "Health Coaching Session", date: "2026-06-18", startTime: "10:30", endTime: "11:30", location: "Conference Room B", description: "1-on-1 support to focus on your healthiest next step. Meet with Matthew Cyrus to discuss your personal wellness goals. Call or text to schedule: (469) 636-6066", sortOrder: 3 },
+      { id: 7, title: "Health Coaching Session", date: "2026-06-18", startTime: "14:30", endTime: "15:30", location: "Conference Room B", description: "1-on-1 support to focus on your healthiest next step. Meet with Matthew Cyrus to discuss your personal wellness goals. Call or text to schedule: (469) 636-6066", sortOrder: 4 }
+    ],
+    sections: [
+      { id: 1, slug: "resources", label: "Resources & Tip Sheets", color: "blue", enabled: true, sortOrder: 1 },
+      { id: 2, slug: "health-coaching", label: "Health Coaching", color: "teal", enabled: true, sortOrder: 2 },
+      { id: 3, slug: "lunch-learn", label: "Lunch & Learn", color: "green", enabled: true, sortOrder: 3 },
+      { id: 4, slug: "tableside-sessions", label: "Tableside Sessions", color: "purple", enabled: true, sortOrder: 4 },
+      { id: 5, slug: "tableside-activity", label: "Tableside Activity", color: "orange", enabled: true, sortOrder: 5 }
+    ],
+    blocks: [
+      { id: 1, sectionId: 1, type: "text", title: "This Month's Focus", body: "Access this month's handouts, tip sheets, and wellness resources. New content is added each month to support your physical health, mental well-being, and daily habits.", url: null, sortOrder: 1 },
+      { id: 2, sectionId: 1, type: "link", title: "The Connection Between Health, Wellness, and Safety", body: "Learn how workplace wellness connects to safety outcomes.", url: "https://www.cdc.gov/niosh/topics/worksite/default.html", sortOrder: 2 },
+      { id: 3, sectionId: 1, type: "link", title: "Strength Reserve: Why It Matters More Than You Think", body: "Explore the science of strength reserve and its impact on daily performance.", url: "https://www.acefitness.org/resources/everyone/blog/", sortOrder: 3 },
+      { id: 4, sectionId: 2, type: "text", title: "1-on-1 Support to Focus on the Healthiest Next Step", body: "Work with your personal health coach to identify your goals and build a plan that fits your life. Sessions are confidential and completely voluntary.", url: null, sortOrder: 1 },
+      { id: 5, sectionId: 2, type: "text", title: "Contact Your Health Coach", body: "Matthew Cyrus\n(469) 636-6066\nAvailable Monday – Friday, 8am – 5pm", url: null, sortOrder: 2 },
+      { id: 6, sectionId: 3, type: "text", title: "Brief description of what employees will learn or do...", body: "Join us for an informative Lunch & Learn session this month. Bring your lunch and leave with practical tips you can use right away.", url: null, sortOrder: 1 },
+      { id: 7, sectionId: 3, type: "link", title: "RSVP for Lunch & Learn", body: "Click to reserve your spot for this month's session.", url: "#", sortOrder: 2 },
+      { id: 8, sectionId: 4, type: "text", title: "Schedule a Health Coaching Session", body: "Pick a session that works for you. Ready to join us? Save your spot using the calendar buttons below.", url: null, sortOrder: 1 },
+      { id: 9, sectionId: 5, type: "text", title: "This Month's Activity", body: "Brief description of this month's focus...", url: null, sortOrder: 1 }
+    ],
+    announcements: [
+      { id: 2, title: "Men's Health Month — June Resources Available", body: "June is Men's Health Month. This month's resources focus on Strength, Safety, and Awareness. Check the Resources section for new tip sheets.", createdAt: "2026-06-09T01:59:52.653Z" },
+      { id: 1, title: "Welcome to the Employee Wellness Hub", body: "We are excited to launch your new wellness resource center. Scan the QR code anytime to access sessions, resources, and health coaching.", createdAt: "2026-06-09T01:59:51.590Z" }
+    ]
+  };
+
+  var MONTH_THEMES = {
+    1:  { theme: "Heart Health Month",      headline: "What's Happening in January",   tagline: "Heart · Health · You" },
+    2:  { theme: "Heart Health Month",      headline: "What's Happening in February",  tagline: "Love Your Heart" },
+    3:  { theme: "Nutrition Month",         headline: "What's Happening in March",     tagline: "Eat Well · Feel Well" },
+    4:  { theme: "Stress Awareness Month",  headline: "What's Happening in April",     tagline: "Breathe · Balance · Thrive" },
+    5:  { theme: "Mental Health Month",     headline: "What's Happening in May",       tagline: "Mind · Body · Spirit" },
+    6:  { theme: "Men's Health Month",      headline: "What's Happening in June",      tagline: "Strength · Safety · Awareness" },
+    7:  { theme: "UV Safety Month",         headline: "What's Happening in July",      tagline: "Protect · Prevent · Thrive" },
+    8:  { theme: "Back to Routine Month",   headline: "What's Happening in August",    tagline: "Reset · Refocus · Recharge" },
+    9:  { theme: "Self-Care September",     headline: "What's Happening in September", tagline: "Rest · Restore · Renew" },
+    10: { theme: "National Safety Month",   headline: "What's Happening in October",   tagline: "Safe · Strong · Ready" },
+    11: { theme: "Diabetes Awareness Month",headline: "What's Happening in November",  tagline: "Know · Prevent · Manage" },
+    12: { theme: "Holiday Wellness Month",  headline: "What's Happening in December",  tagline: "Celebrate · Connect · Care" }
+  };
+
+  var COLORS = { blue: "#3b82f6", teal: "#2dd4bf", green: "#4ade80", purple: "#a78bfa", orange: "#fb923c" };
+  var ADMIN_PASSWORD = "admin123";
+
+  /* ----------------------------- Store --------------------------------- */
+  var KEYS = { sessions: "whub_sessions", sections: "whub_sections", blocks: "whub_blocks", announcements: "whub_announcements", seeded: "whub_seeded_v1" };
+  function safeParse(s, fb) { try { return JSON.parse(s); } catch (e) { return fb; } }
+  var memory = null; // fallback when localStorage unavailable (e.g. some file:// modes)
+  function lsAvailable() { try { var k = "__t"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; } catch (e) { return false; } }
+  var HAS_LS = lsAvailable();
+
+  function readKey(k, fb) {
+    if (HAS_LS) { var v = localStorage.getItem(k); return v == null ? fb : safeParse(v, fb); }
+    return memory && memory[k] != null ? memory[k] : fb;
+  }
+  function writeKey(k, v) {
+    if (HAS_LS) { localStorage.setItem(k, JSON.stringify(v)); }
+    else { memory = memory || {}; memory[k] = v; }
+  }
+  function seedIfNeeded(force) {
+    var seeded = HAS_LS ? localStorage.getItem(KEYS.seeded) : (memory && memory[KEYS.seeded]);
+    if (force || !seeded) {
+      writeKey(KEYS.sessions, clone(SEED.sessions));
+      writeKey(KEYS.sections, clone(SEED.sections));
+      writeKey(KEYS.blocks, clone(SEED.blocks));
+      writeKey(KEYS.announcements, clone(SEED.announcements));
+      if (HAS_LS) localStorage.setItem(KEYS.seeded, "1"); else { memory = memory || {}; memory[KEYS.seeded] = "1"; }
+    }
+  }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+  var DB = {
+    sessions: function () { return readKey(KEYS.sessions, []).slice().sort(bySort); },
+    sections: function () { return readKey(KEYS.sections, []).slice().sort(bySort); },
+    blocks: function (sectionId) { var b = readKey(KEYS.blocks, []); if (sectionId != null) b = b.filter(function (x) { return x.sectionId === sectionId; }); return b.slice().sort(bySort); },
+    announcements: function () { return readKey(KEYS.announcements, []).slice().sort(function (a, b) { return (b.createdAt || "").localeCompare(a.createdAt || ""); }); },
+    save: function (kind, arr) { writeKey(KEYS[kind], arr); }
+  };
+  function bySort(a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); }
+  function nextId(arr) { return arr.reduce(function (m, x) { return Math.max(m, x.id || 0); }, 0) + 1; }
+
+  /* ----------------------------- Utils --------------------------------- */
+  function el(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function go(hash) { window.location.hash = hash; }
+
+  function fmtDate(dateStr) {
+    var p = dateStr.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  }
+  function fmtTime(t) {
+    var p = t.split(":"); var h = +p[0], m = p[1]; var ap = h >= 12 ? "PM" : "AM"; var hh = h % 12; if (hh === 0) hh = 12;
+    return hh + ":" + m + " " + ap;
+  }
+
+  // Convert America/Chicago wall time to a correct UTC Date (DST-safe).
+  function chicagoToUTC(dateStr, timeStr) {
+    var dp = dateStr.split("-").map(Number), tp = timeStr.split(":").map(Number);
+    var guess = Date.UTC(dp[0], dp[1] - 1, dp[2], tp[0], tp[1]);
+    try {
+      var dtf = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+      var parts = {}; dtf.formatToParts(new Date(guess)).forEach(function (p) { parts[p.type] = p.value; });
+      var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, (+parts.hour) % 24, +parts.minute);
+      return new Date(guess - (asUTC - guess));
+    } catch (e) {
+      return new Date(guess + 5 * 3600 * 1000); // fallback: assume CDT (-05:00)
+    }
+  }
+  function utcStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+
+  // Correct Central Time abbreviation (CST/CDT) for a given session date.
+  function ctLabel(dateStr, timeStr) {
+    try {
+      var d = chicagoToUTC(dateStr, timeStr || "12:00");
+      var dtf = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", timeZoneName: "short" });
+      var p = dtf.formatToParts(d).filter(function (x) { return x.type === "timeZoneName"; })[0];
+      return p && p.value ? p.value : "CT";
+    } catch (e) { return "CT"; }
+  }
+
+  // Only allow safe URL schemes; block javascript:, data:, etc.
+  function safeUrl(u) {
+    if (!u) return "#";
+    var s = String(u).trim();
+    if (/^(https?:|mailto:)/i.test(s)) return s;
+    if (/^[a-z][a-z0-9+.\-]*:/i.test(s)) return "#"; // disallowed scheme
+    return s; // relative URL or anchor
+  }
+
+  /* --------------------------- Calendar export ------------------------- */
+  function icsEscape(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function buildICS(s) {
+    var start = utcStamp(chicagoToUTC(s.date, s.startTime));
+    var end = utcStamp(chicagoToUTC(s.date, s.endTime));
+    var now = utcStamp(new Date());
+    var lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Employee Wellness Hub//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VEVENT",
+      "UID:whub-" + s.id + "-" + start + "@wellnesshub",
+      "DTSTAMP:" + now, "DTSTART:" + start, "DTEND:" + end,
+      "SUMMARY:" + icsEscape(s.title),
+      "LOCATION:" + icsEscape(s.location || ""),
+      "DESCRIPTION:" + icsEscape(s.description || ""),
+      "BEGIN:VALARM", "TRIGGER:-PT30M", "ACTION:DISPLAY", "DESCRIPTION:" + icsEscape(s.title), "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ];
+    return lines.join("\r\n");
+  }
+  function downloadICS(s) {
+    var blob = new Blob([buildICS(s)], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = (s.title || "event").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".ics";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+  function googleUrl(s) {
+    var start = utcStamp(chicagoToUTC(s.date, s.startTime));
+    var end = utcStamp(chicagoToUTC(s.date, s.endTime));
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent(s.title) +
+      "&dates=" + start + "/" + end +
+      "&location=" + encodeURIComponent(s.location || "") +
+      "&details=" + encodeURIComponent(s.description || "");
+  }
+  function outlookUrl(s) {
+    var sd = chicagoToUTC(s.date, s.startTime).toISOString();
+    var ed = chicagoToUTC(s.date, s.endTime).toISOString();
+    return "https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent" +
+      "&subject=" + encodeURIComponent(s.title) +
+      "&startdt=" + encodeURIComponent(sd) + "&enddt=" + encodeURIComponent(ed) +
+      "&location=" + encodeURIComponent(s.location || "") +
+      "&body=" + encodeURIComponent(s.description || "");
+  }
+  function yahooUrl(s) {
+    var start = utcStamp(chicagoToUTC(s.date, s.startTime));
+    var end = utcStamp(chicagoToUTC(s.date, s.endTime));
+    return "https://calendar.yahoo.com/?v=60&title=" + encodeURIComponent(s.title) +
+      "&st=" + start + "&et=" + end +
+      "&in_loc=" + encodeURIComponent(s.location || "") +
+      "&desc=" + encodeURIComponent(s.description || "");
+  }
+
+  /* ------------------------------ Icons -------------------------------- */
+  var I = {
+    home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/></svg>',
+    cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>',
+    folder: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+    gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+    clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    pin: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    caldate: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg>',
+    chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+    ext: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>',
+    file: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5"/><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>',
+    plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+    spark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.5L21 11l-6.8 2.5L12 20l-2.2-6.5L3 11l6.8-2.5z"/></svg>'
+  };
+
+  /* ------------------------------ Routes ------------------------------- */
+  var app = document.getElementById("app");
+  var routes = {
+    "": renderHome, "home": renderHome, "sessions": renderSessions,
+    "resources": renderResources, "news": renderNews, "admin": renderAdmin
+  };
+
+  function currentTheme() {
+    var m = new Date().getMonth() + 1;
+    return MONTH_THEMES[m] || { theme: "Wellness Month", headline: "What's Happening This Month", tagline: "Health · Wellness · You" };
+  }
+
+  function router() {
+    var raw = (window.location.hash || "#/").replace(/^#\/?/, "");
+    var parts = raw.split("/");
+    var route = parts[0] || "";
+    document.getElementById("head-theme").textContent = currentTheme().theme;
+    window.scrollTo(0, 0);
+    if (route === "section" && parts[1]) { renderSection(+parts[1]); }
+    else { (routes[route] || renderHome)(); }
+    renderTabs(route === "section" ? "resources" : route);
+  }
+
+  function renderTabs(active) {
+    var items = [
+      { key: "", label: "Home", icon: I.home, match: ["", "home"] },
+      { key: "sessions", label: "Sessions", icon: I.cal, match: ["sessions"] },
+      { key: "resources", label: "Resources", icon: I.folder, match: ["resources"] },
+      { key: "news", label: "News", icon: I.bell, match: ["news"] },
+      { key: "admin", label: "Admin", icon: I.gear, match: ["admin"] }
+    ];
+    var box = document.getElementById("tabs");
+    box.innerHTML = "";
+    items.forEach(function (it) {
+      var on = it.match.indexOf(active) !== -1;
+      var b = el('<button class="tab ' + (on ? "active" : "") + '">' + it.icon + "<span>" + it.label + "</span></button>");
+      b.onclick = function () { go("#/" + it.key); };
+      box.appendChild(b);
+    });
+  }
+
+  /* ------------------------------- Home -------------------------------- */
+  function renderHome() {
+    var t = currentTheme();
+    var sections = DB.sections().filter(function (s) { return s.enabled; });
+    var sessions = DB.sessions();
+    var ann = DB.announcements();
+    app.innerHTML = "";
+    app.appendChild(el(
+      '<section class="hero">' +
+        '<div class="eyebrow">' + esc(t.headline) + "</div>" +
+        "<h2>" + esc(t.theme) + "</h2>" +
+        '<div class="tagline">' + esc(t.tagline) + "</div>" +
+        '<div class="stats">' +
+          '<div class="stat"><b>' + sessions.length + "</b><span>Sessions</span></div>" +
+          '<div class="stat"><b>' + sections.length + "</b><span>Sections</span></div>" +
+          '<div class="stat"><b>' + ann.length + "</b><span>Updates</span></div>" +
+        "</div>" +
+      "</section>"
+    ));
+    app.appendChild(el('<div class="section-label">Explore</div>'));
+    var grid = el('<div class="grid"></div>');
+    sections.forEach(function (s) {
+      var c = COLORS[s.color] || COLORS.teal;
+      var card = el(
+        '<div class="card tap sec-card">' +
+          '<div class="sec-dot" style="background:' + hexA(c, .16) + ";color:" + c + '">' + I.folder + "</div>" +
+          "<h3>" + esc(s.label) + "</h3>" +
+          '<div class="go">View ' + I.chev + "</div>" +
+        "</div>"
+      );
+      card.onclick = function () { go("#/section/" + s.id); };
+      grid.appendChild(card);
+    });
+    app.appendChild(grid);
+
+    var next = sessions[0];
+    if (next) {
+      app.appendChild(el('<div class="section-label">Next Session</div>'));
+      var row = el(
+        '<div class="card tap">' +
+          "<h3 style=\"margin:0 0 8px;font-size:16px\">" + esc(next.title) + "</h3>" +
+          '<div class="meta"><div class="line">' + I.caldate + "<span>" + esc(fmtDate(next.date)) + "</span></div>" +
+          '<div class="line">' + I.clock + "<span>" + esc(fmtTime(next.startTime)) + " – " + esc(fmtTime(next.endTime)) + " " + esc(ctLabel(next.date, next.startTime)) + "</span></div></div>" +
+        "</div>"
+      );
+      row.onclick = function () { go("#/sessions"); };
+      app.appendChild(row);
+    }
+  }
+  function hexA(hex, a) {
+    var h = hex.replace("#", ""); var r = parseInt(h.substring(0, 2), 16), g = parseInt(h.substring(2, 4), 16), b = parseInt(h.substring(4, 6), 16);
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+
+  /* ----------------------------- Sessions ------------------------------ */
+  function renderSessions() {
+    var sessions = DB.sessions();
+    app.innerHTML = "";
+    app.appendChild(el('<div class="page-title">Coaching Sessions</div>'));
+    app.appendChild(el('<p class="page-sub">Reserve your spot and add it straight to your calendar.</p>'));
+    if (!sessions.length) { app.appendChild(emptyState(I.cal, "No sessions scheduled yet.")); return; }
+    sessions.forEach(function (s) {
+      var row = el(
+        '<div class="row">' +
+          '<span class="pill">Health Coaching</span>' +
+          '<h3 style="margin-top:10px">' + esc(s.title) + "</h3>" +
+          '<div class="meta">' +
+            '<div class="line">' + I.caldate + "<span>" + esc(fmtDate(s.date)) + "</span></div>" +
+            '<div class="line">' + I.clock + "<span>" + esc(fmtTime(s.startTime)) + " – " + esc(fmtTime(s.endTime)) + " " + esc(ctLabel(s.date, s.startTime)) + "</span></div>" +
+            (s.location ? '<div class="line">' + I.pin + "<span>" + esc(s.location) + "</span></div>" : "") +
+          "</div>" +
+          (s.description ? '<div class="desc">' + esc(s.description) + "</div>" : "") +
+          '<div class="calwrap"></div>' +
+        "</div>"
+      );
+      var calwrap = row.querySelector(".calwrap");
+      var btn = el('<button class="btn primary">' + I.caldate + " Add to Calendar</button>");
+      var menu = el(
+        '<div class="calmenu hidden">' +
+          "<button data-act=\"apple\">" + I.caldate + " Apple Calendar (.ics)</button>" +
+          "<button data-act=\"google\">" + I.cal + " Google Calendar</button>" +
+          "<button data-act=\"outlook\">" + I.cal + " Outlook.com</button>" +
+          "<button data-act=\"yahoo\">" + I.cal + " Yahoo Calendar</button>" +
+          "<button data-act=\"download\">" + I.file + " Download .ics file</button>" +
+        "</div>"
+      );
+      btn.onclick = function () { menu.classList.toggle("hidden"); };
+      menu.querySelectorAll("button").forEach(function (mb) {
+        mb.onclick = function () {
+          var act = mb.getAttribute("data-act");
+          if (act === "apple" || act === "download") downloadICS(s);
+          else if (act === "google") window.open(googleUrl(s), "_blank");
+          else if (act === "outlook") window.open(outlookUrl(s), "_blank");
+          else if (act === "yahoo") window.open(yahooUrl(s), "_blank");
+          menu.classList.add("hidden");
+        };
+      });
+      calwrap.appendChild(btn); calwrap.appendChild(menu);
+      app.appendChild(row);
+    });
+  }
+
+  /* ---------------------------- Resources ------------------------------ */
+  function renderResources() {
+    var sections = DB.sections().filter(function (s) { return s.enabled; });
+    app.innerHTML = "";
+    app.appendChild(el('<div class="page-title">Resources</div>'));
+    app.appendChild(el('<p class="page-sub">Tip sheets, coaching, and wellness programs.</p>'));
+    if (!sections.length) { app.appendChild(emptyState(I.folder, "No sections available.")); return; }
+    sections.forEach(function (s) {
+      var c = COLORS[s.color] || COLORS.teal;
+      var n = DB.blocks(s.id).length;
+      var row = el(
+        '<div class="card tap" style="display:flex;align-items:center;gap:14px;margin-bottom:12px">' +
+          '<div class="sec-dot" style="background:' + hexA(c, .16) + ";color:" + c + '">' + I.folder + "</div>" +
+          '<div style="flex:1;min-width:0"><h3 style="margin:0;font-size:15px">' + esc(s.label) + "</h3>" +
+          '<small style="color:var(--muted);font-size:12px">' + n + " item" + (n === 1 ? "" : "s") + "</small></div>" +
+          '<span style="color:var(--muted)">' + I.chev + "</span>" +
+        "</div>"
+      );
+      row.onclick = function () { go("#/section/" + s.id); };
+      app.appendChild(row);
+    });
+  }
+
+  function renderSection(id) {
+    var sec = DB.sections().filter(function (s) { return s.id === id; })[0];
+    app.innerHTML = "";
+    var back = el('<button class="btn ghost sm" style="margin-bottom:14px;border:none;padding-left:0;color:var(--muted)">&larr; Resources</button>');
+    back.onclick = function () { go("#/resources"); };
+    app.appendChild(back);
+    if (!sec) { app.appendChild(emptyState(I.folder, "Section not found.")); return; }
+    app.appendChild(el('<div class="page-title">' + esc(sec.label) + "</div>"));
+    var blocks = DB.blocks(id);
+    if (!blocks.length) { app.appendChild(emptyState(I.file, "No content has been added to this section yet.")); return; }
+    app.appendChild(el('<div style="height:8px"></div>'));
+    blocks.forEach(function (b) {
+      var node;
+      if (b.type === "link" || b.type === "pdf") {
+        node = el(
+          '<a class="block" style="display:block" href="' + esc(safeUrl(b.url)) + '" target="_blank" rel="noopener">' +
+            "<h4>" + esc(b.title) + "</h4>" +
+            (b.body ? "<p>" + esc(b.body) + "</p>" : "") +
+            '<div class="linkrow">' + (b.type === "pdf" ? I.file : I.ext) + " " + (b.type === "pdf" ? "Open PDF" : "Open link") + "</div>" +
+          "</a>"
+        );
+      } else {
+        node = el('<div class="block"><h4>' + esc(b.title) + "</h4>" + (b.body ? "<p>" + esc(b.body) + "</p>" : "") + "</div>");
+      }
+      app.appendChild(node);
+    });
+  }
+
+  /* ------------------------------- News -------------------------------- */
+  function renderNews() {
+    var ann = DB.announcements();
+    app.innerHTML = "";
+    app.appendChild(el('<div class="page-title">Announcements</div>'));
+    app.appendChild(el('<p class="page-sub">The latest from your wellness hub.</p>'));
+    if (!ann.length) { app.appendChild(emptyState(I.bell, "No announcements yet.")); return; }
+    ann.forEach(function (a) {
+      app.appendChild(el(
+        '<div class="row">' +
+          "<h3>" + esc(a.title) + "</h3>" +
+          (a.createdAt ? '<small style="color:var(--muted);font-size:12px">' + esc(new Date(a.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })) + "</small>" : "") +
+          '<div class="desc">' + esc(a.body) + "</div>" +
+        "</div>"
+      ));
+    });
+  }
+
+  function emptyState(icon, msg) { return el('<div class="empty">' + icon + "<div>" + esc(msg) + "</div></div>"); }
+
+  /* ------------------------------ Admin -------------------------------- */
+  var adminAuthed = false;
+  var adminTab = "sessions";
+
+  function renderAdmin() {
+    app.innerHTML = "";
+    app.appendChild(el('<div class="page-title">Admin Panel</div>'));
+    if (!adminAuthed) {
+      app.appendChild(el('<p class="page-sub">Enter the admin password to manage content.</p>'));
+      var f = el('<div class="card"><div class="field"><label>Password</label><input id="adminpw" type="password" placeholder="Password" /></div></div>');
+      app.appendChild(f);
+      var btn = el('<button class="btn primary" style="margin-top:14px">Unlock</button>');
+      function tryAuth() {
+        var v = document.getElementById("adminpw").value;
+        if (v === ADMIN_PASSWORD) { adminAuthed = true; renderAdmin(); }
+        else { var i = document.getElementById("adminpw"); i.style.borderColor = "var(--danger)"; i.value = ""; i.placeholder = "Incorrect password"; }
+      }
+      btn.onclick = tryAuth;
+      f.querySelector("#adminpw").addEventListener("keydown", function (e) { if (e.key === "Enter") tryAuth(); });
+      app.appendChild(btn);
+      return;
+    }
+
+    app.appendChild(el('<p class="page-sub">Changes save instantly to this browser.</p>'));
+    var tabs = el('<div class="admin-tabs"></div>');
+    [["sessions", "Sessions"], ["sections", "Sections"], ["blocks", "Content Blocks"], ["announcements", "Announcements"], ["data", "Data"]].forEach(function (t) {
+      var b = el('<button class="' + (adminTab === t[0] ? "active" : "") + '">' + t[1] + "</button>");
+      b.onclick = function () { adminTab = t[0]; renderAdmin(); };
+      tabs.appendChild(b);
+    });
+    app.appendChild(tabs);
+
+    if (adminTab === "sessions") adminSessions();
+    else if (adminTab === "sections") adminSections();
+    else if (adminTab === "blocks") adminBlocks();
+    else if (adminTab === "announcements") adminAnnouncements();
+    else adminData();
+  }
+
+  function addBtn(label, onclick) { var b = el('<button class="btn primary" style="margin-bottom:14px">' + I.plus + " " + label + "</button>"); b.onclick = onclick; return b; }
+  function adminRow(title, sub, onEdit, onDelete) {
+    var r = el('<div class="admin-item"><div class="ai-main"><b>' + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div></div>");
+    var e = el('<button class="iconbtn">' + I.edit + "</button>"); e.onclick = onEdit;
+    var d = el('<button class="iconbtn danger">' + I.trash + "</button>"); d.onclick = onDelete;
+    r.appendChild(e); r.appendChild(d); return r;
+  }
+
+  function adminSessions() {
+    app.appendChild(addBtn("Add Session", function () { sessionForm(null); }));
+    var list = DB.sessions();
+    if (!list.length) app.appendChild(el('<p style="color:var(--muted)">No sessions.</p>'));
+    list.forEach(function (s) {
+      app.appendChild(adminRow(s.title, fmtDate(s.date) + " · " + fmtTime(s.startTime),
+        function () { sessionForm(s); },
+        function () { if (confirm("Delete this session?")) { DB.save("sessions", DB.sessions().filter(function (x) { return x.id !== s.id; })); renderAdmin(); } }));
+    });
+  }
+  function sessionForm(s) {
+    var isNew = !s; s = s || { title: "Health Coaching Session", date: "", startTime: "10:30", endTime: "11:30", location: "Conference Room B", description: "", sortOrder: 0 };
+    openModal((isNew ? "Add" : "Edit") + " Session",
+      [
+        field("title", "Title", "text", s.title),
+        field("date", "Date", "date", s.date),
+        field("startTime", "Start time", "time", s.startTime),
+        field("endTime", "End time", "time", s.endTime),
+        field("location", "Location", "text", s.location),
+        field("description", "Description", "textarea", s.description)
+      ],
+      function (vals) {
+        if (!vals.title || !vals.date) { alert("Title and date are required."); return false; }
+        var arr = DB.sessions();
+        if (isNew) { arr.push({ id: nextId(arr), title: vals.title, date: vals.date, startTime: vals.startTime, endTime: vals.endTime, location: vals.location, description: vals.description, sortOrder: arr.length + 1 }); }
+        else { arr = arr.map(function (x) { return x.id === s.id ? Object.assign({}, x, vals) : x; }); }
+        DB.save("sessions", arr); renderAdmin(); return true;
+      });
+  }
+
+  function adminSections() {
+    app.appendChild(addBtn("Add Section", function () { sectionForm(null); }));
+    DB.sections().forEach(function (s) {
+      app.appendChild(adminRow(s.label, s.color + (s.enabled ? " · enabled" : " · hidden"),
+        function () { sectionForm(s); },
+        function () { if (confirm("Delete this section and its content?")) { DB.save("sections", DB.sections().filter(function (x) { return x.id !== s.id; })); DB.save("blocks", DB.blocks().filter(function (b) { return b.sectionId !== s.id; })); renderAdmin(); } }));
+    });
+  }
+  function sectionForm(s) {
+    var isNew = !s; s = s || { label: "", slug: "", color: "teal", enabled: true, sortOrder: 0 };
+    openModal((isNew ? "Add" : "Edit") + " Section",
+      [
+        field("label", "Label", "text", s.label),
+        selectField("color", "Color", ["blue", "teal", "green", "purple", "orange"], s.color),
+        selectField("enabled", "Visible", ["true", "false"], String(s.enabled))
+      ],
+      function (vals) {
+        if (!vals.label) { alert("Label is required."); return false; }
+        var arr = DB.sections();
+        var slug = (vals.label || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        if (isNew) { arr.push({ id: nextId(arr), label: vals.label, slug: slug, color: vals.color, enabled: vals.enabled === "true", sortOrder: arr.length + 1 }); }
+        else { arr = arr.map(function (x) { return x.id === s.id ? Object.assign({}, x, { label: vals.label, color: vals.color, enabled: vals.enabled === "true" }) : x; }); }
+        DB.save("sections", arr); renderAdmin(); return true;
+      });
+  }
+
+  var blockSectionFilter = null;
+  function adminBlocks() {
+    var sections = DB.sections();
+    if (blockSectionFilter == null && sections.length) blockSectionFilter = sections[0].id;
+    var sel = el('<div class="field"><label>Section</label></div>');
+    var s = el("<select></select>");
+    sections.forEach(function (sec) { var o = el('<option value="' + sec.id + '">' + esc(sec.label) + "</option>"); if (sec.id === blockSectionFilter) o.selected = true; s.appendChild(o); });
+    s.onchange = function () { blockSectionFilter = +s.value; renderAdmin(); };
+    sel.appendChild(s); app.appendChild(sel);
+    app.appendChild(addBtn("Add Content Block", function () { blockForm(null); }));
+    var blocks = DB.blocks(blockSectionFilter);
+    if (!blocks.length) app.appendChild(el('<p style="color:var(--muted)">No blocks in this section.</p>'));
+    blocks.forEach(function (b) {
+      app.appendChild(adminRow(b.title, b.type.toUpperCase(),
+        function () { blockForm(b); },
+        function () { if (confirm("Delete this block?")) { DB.save("blocks", DB.blocks().filter(function (x) { return x.id !== b.id; })); renderAdmin(); } }));
+    });
+  }
+  function blockForm(b) {
+    var isNew = !b; b = b || { type: "text", title: "", body: "", url: "", sortOrder: 0, sectionId: blockSectionFilter };
+    openModal((isNew ? "Add" : "Edit") + " Content Block",
+      [
+        selectField("type", "Type", ["text", "link", "pdf"], b.type),
+        field("title", "Title", "text", b.title),
+        field("body", "Body / description", "textarea", b.body),
+        field("url", "URL (for link/pdf)", "text", b.url || "")
+      ],
+      function (vals) {
+        if (!vals.title) { alert("Title is required."); return false; }
+        var arr = DB.blocks();
+        if (isNew) { arr.push({ id: nextId(arr), sectionId: blockSectionFilter, type: vals.type, title: vals.title, body: vals.body, url: vals.url || null, sortOrder: DB.blocks(blockSectionFilter).length + 1 }); }
+        else { arr = arr.map(function (x) { return x.id === b.id ? Object.assign({}, x, { type: vals.type, title: vals.title, body: vals.body, url: vals.url || null }) : x; }); }
+        DB.save("blocks", arr); renderAdmin(); return true;
+      });
+  }
+
+  function adminAnnouncements() {
+    app.appendChild(addBtn("Add Announcement", function () { annForm(null); }));
+    DB.announcements().forEach(function (a) {
+      app.appendChild(adminRow(a.title, a.createdAt ? new Date(a.createdAt).toLocaleDateString() : "",
+        function () { annForm(a); },
+        function () { if (confirm("Delete this announcement?")) { DB.save("announcements", DB.announcements().filter(function (x) { return x.id !== a.id; })); renderAdmin(); } }));
+    });
+  }
+  function annForm(a) {
+    var isNew = !a; a = a || { title: "", body: "" };
+    openModal((isNew ? "Add" : "Edit") + " Announcement",
+      [ field("title", "Title", "text", a.title), field("body", "Body", "textarea", a.body) ],
+      function (vals) {
+        if (!vals.title) { alert("Title is required."); return false; }
+        var arr = DB.announcements();
+        if (isNew) { arr.push({ id: nextId(arr), title: vals.title, body: vals.body, createdAt: new Date().toISOString() }); }
+        else { arr = arr.map(function (x) { return x.id === a.id ? Object.assign({}, x, { title: vals.title, body: vals.body }) : x; }); }
+        DB.save("announcements", arr); renderAdmin(); return true;
+      });
+  }
+
+  function adminData() {
+    app.appendChild(el('<div class="banner">' + I.spark + " All content lives in this browser only. Export to back it up or move it to another device.</div>"));
+    var exportBtn = el('<button class="btn">Export all content (.json)</button>');
+    exportBtn.onclick = function () {
+      var data = { sessions: DB.sessions(), sections: DB.sections(), blocks: DB.blocks(), announcements: DB.announcements() };
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob); var x = document.createElement("a"); x.href = url; x.download = "wellness-hub-content.json"; document.body.appendChild(x); x.click(); document.body.removeChild(x); setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    };
+    app.appendChild(exportBtn);
+
+    var importWrap = el('<div style="margin-top:12px"></div>');
+    var importInput = el('<input type="file" accept="application/json" style="display:none" />');
+    var importBtn = el('<button class="btn">Import content (.json)</button>');
+    importBtn.onclick = function () { importInput.click(); };
+    importInput.onchange = function () {
+      var file = importInput.files[0]; if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var d = JSON.parse(reader.result);
+          var did = false;
+          if (Array.isArray(d.sessions)) { DB.save("sessions", d.sessions); did = true; }
+          if (Array.isArray(d.sections)) { DB.save("sections", d.sections); did = true; }
+          if (Array.isArray(d.blocks)) { DB.save("blocks", d.blocks); did = true; }
+          if (Array.isArray(d.announcements)) { DB.save("announcements", d.announcements); did = true; }
+          if (!did) { alert("That file doesn't contain valid Wellness Hub content."); return; }
+          alert("Content imported."); renderAdmin();
+        } catch (e) { alert("Could not read that file."); }
+      };
+      reader.readAsText(file);
+    };
+    importWrap.appendChild(importBtn); importWrap.appendChild(importInput);
+    app.appendChild(importWrap);
+
+    var resetBtn = el('<button class="btn danger" style="margin-top:12px">Reset to original sample data</button>');
+    resetBtn.onclick = function () { if (confirm("This replaces all content with the original sample data. Continue?")) { seedIfNeeded(true); renderAdmin(); } };
+    app.appendChild(resetBtn);
+
+    var logoutBtn = el('<button class="btn ghost" style="margin-top:12px">Lock admin</button>');
+    logoutBtn.onclick = function () { adminAuthed = false; renderAdmin(); };
+    app.appendChild(logoutBtn);
+  }
+
+  /* ------------------------------ Forms -------------------------------- */
+  function field(name, label, type, value) {
+    if (type === "textarea") return '<div class="field"><label>' + esc(label) + '</label><textarea data-name="' + name + '">' + esc(value || "") + "</textarea></div>";
+    return '<div class="field"><label>' + esc(label) + '</label><input data-name="' + name + '" type="' + type + '" value="' + esc(value || "") + '" /></div>';
+  }
+  function selectField(name, label, options, value) {
+    var opts = options.map(function (o) { return '<option value="' + esc(o) + '"' + (String(o) === String(value) ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("");
+    return '<div class="field"><label>' + esc(label) + '</label><select data-name="' + name + '">' + opts + "</select></div>";
+  }
+  function openModal(title, fieldsHtml, onSave) {
+    var root = document.getElementById("modal-root");
+    var overlay = el('<div class="overlay"></div>');
+    var modal = el('<div class="modal"><h3>' + esc(title) + "</h3></div>");
+    fieldsHtml.forEach(function (f) { modal.appendChild(el(f)); });
+    var actions = el('<div class="btn-row"></div>');
+    var cancel = el('<button class="btn ghost">Cancel</button>');
+    var save = el('<button class="btn primary">Save</button>');
+    cancel.onclick = close; save.onclick = function () {
+      var vals = {}; modal.querySelectorAll("[data-name]").forEach(function (i) { vals[i.getAttribute("data-name")] = i.value; });
+      if (onSave(vals) !== false) close();
+    };
+    actions.appendChild(cancel); actions.appendChild(save); modal.appendChild(actions);
+    overlay.appendChild(modal); root.appendChild(overlay);
+    overlay.onclick = function (e) { if (e.target === overlay) close(); };
+    function close() { root.innerHTML = ""; }
+  }
+
+  /* ------------------------------- Boot -------------------------------- */
+  seedIfNeeded(false);
+  window.addEventListener("hashchange", router);
+  if (!window.location.hash) window.location.hash = "#/";
+  router();
+})();
+</script>
+</body>
+</html>

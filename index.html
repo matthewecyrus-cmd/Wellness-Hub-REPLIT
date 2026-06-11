@@ -237,9 +237,13 @@
     settings: {
       appName: "Employee Wellness Hub",
       headerSubtitle: "",
+      logoIcon: "heart",
       bannerTheme: "",
       bannerHeadline: "",
       bannerTagline: "",
+      statLabelSessions: "Sessions",
+      statLabelSections: "Sections",
+      statLabelUpdates: "Updates",
       labelAddToCalendar: "Add to Calendar",
       labelView: "View",
       labelOpenLink: "Open link",
@@ -272,9 +276,13 @@
   var SETTINGS_DEFAULTS = {
     appName: "Employee Wellness Hub",
     headerSubtitle: "",
+    logoIcon: "heart",
     bannerTheme: "",
     bannerHeadline: "",
     bannerTagline: "",
+    statLabelSessions: "Sessions",
+    statLabelSections: "Sections",
+    statLabelUpdates: "Updates",
     labelAddToCalendar: "Add to Calendar",
     labelView: "View",
     labelOpenLink: "Open link",
@@ -487,6 +495,8 @@
     var st = DB.settings();
     var h1 = document.querySelector(".head-titles h1");
     if (h1) h1.textContent = st.appName;
+    var logo = document.querySelector(".logo");
+    if (logo) logo.innerHTML = I[st.logoIcon] || I.heart;
     document.getElementById("head-theme").textContent = st.headerSubtitle || currentTheme().theme;
     window.scrollTo(0, 0);
     if (route === "section" && parts[1]) { renderSection(+parts[1]); }
@@ -526,9 +536,9 @@
         "<h2>" + esc(t.theme) + "</h2>" +
         '<div class="tagline">' + esc(t.tagline) + "</div>" +
         '<div class="stats">' +
-          '<div class="stat"><b>' + sessions.length + "</b><span>Sessions</span></div>" +
-          '<div class="stat"><b>' + sections.length + "</b><span>Sections</span></div>" +
-          '<div class="stat"><b>' + ann.length + "</b><span>Updates</span></div>" +
+          '<div class="stat"><b>' + sessions.length + "</b><span>" + esc(L.statLabelSessions) + "</span></div>" +
+          '<div class="stat"><b>' + sections.length + "</b><span>" + esc(L.statLabelSections) + "</span></div>" +
+          '<div class="stat"><b>' + ann.length + "</b><span>" + esc(L.statLabelUpdates) + "</span></div>" +
         "</div>" +
       "</section>"
     ));
@@ -864,14 +874,18 @@
 
   function adminAppearance() {
     var s = DB.settings();
-    app.appendChild(el('<div class="banner">' + I.spark + " Customize names, the home banner, and button wording. Leave a banner field blank to use the automatic monthly theme. Section icons are set per card under the Sections tab.</div>"));
+    app.appendChild(el('<div class="banner">' + I.spark + " Customize names, the logo, the home banner, the stat labels, and button wording. Leave a banner field blank to use the automatic monthly theme. Section card icons are set per card under the Sections tab.</div>"));
     var card = el('<div class="card"></div>');
     var fields = [
       field("appName", "App name (top of every page)", "text", s.appName),
       field("headerSubtitle", "Header subtitle (blank = monthly theme)", "text", s.headerSubtitle),
+      selectField("logoIcon", "Header logo icon", SECTION_ICONS, s.logoIcon || "heart"),
       field("bannerTheme", "Home banner — big title (blank = monthly)", "text", s.bannerTheme),
       field("bannerHeadline", "Home banner — small heading (blank = monthly)", "text", s.bannerHeadline),
       field("bannerTagline", "Home banner — tagline (blank = monthly)", "text", s.bannerTagline),
+      field("statLabelSessions", "Stat label: 1st counter (Sessions)", "text", s.statLabelSessions),
+      field("statLabelSections", "Stat label: 2nd counter (Sections)", "text", s.statLabelSections),
+      field("statLabelUpdates", "Stat label: 3rd counter (Updates)", "text", s.statLabelUpdates),
       field("labelAddToCalendar", "Button label: Add to Calendar", "text", s.labelAddToCalendar),
       field("labelView", "Button label: section card 'View'", "text", s.labelView),
       field("labelOpenLink", "Button label: Open link", "text", s.labelOpenLink),

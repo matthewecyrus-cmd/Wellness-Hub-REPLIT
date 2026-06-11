@@ -204,6 +204,7 @@
   "use strict";
 
   /* ----------------------------- Seed data ----------------------------- */
+  /* WELLNESS_SEED_START */
   var SEED = {
     sessions: [
       { id: 4, title: "Health Coaching Session", date: "2026-06-16", startTime: "10:30", endTime: "11:30", location: "Conference Room B", description: "1-on-1 support to focus on your healthiest next step. Meet with Matthew Cyrus to discuss your personal wellness goals. Call or text to schedule: (469) 636-6066", sortOrder: 1 },
@@ -212,11 +213,11 @@
       { id: 7, title: "Health Coaching Session", date: "2026-06-18", startTime: "14:30", endTime: "15:30", location: "Conference Room B", description: "1-on-1 support to focus on your healthiest next step. Meet with Matthew Cyrus to discuss your personal wellness goals. Call or text to schedule: (469) 636-6066", sortOrder: 4 }
     ],
     sections: [
-      { id: 1, slug: "resources", label: "Resources & Tip Sheets", color: "blue", enabled: true, sortOrder: 1 },
-      { id: 2, slug: "health-coaching", label: "Health Coaching", color: "teal", enabled: true, sortOrder: 2 },
-      { id: 3, slug: "lunch-learn", label: "Lunch & Learn", color: "green", enabled: true, sortOrder: 3 },
-      { id: 4, slug: "tableside-sessions", label: "Tableside Sessions", color: "purple", enabled: true, sortOrder: 4 },
-      { id: 5, slug: "tableside-activity", label: "Tableside Activity", color: "orange", enabled: true, sortOrder: 5 }
+      { id: 1, slug: "resources", label: "Resources & Tip Sheets", color: "blue", icon: "book", enabled: true, sortOrder: 1 },
+      { id: 2, slug: "health-coaching", label: "Health Coaching", color: "teal", icon: "heart", enabled: true, sortOrder: 2 },
+      { id: 3, slug: "lunch-learn", label: "Lunch & Learn", color: "green", icon: "coffee", enabled: true, sortOrder: 3 },
+      { id: 4, slug: "tableside-sessions", label: "Tableside Sessions", color: "purple", icon: "users", enabled: true, sortOrder: 4 },
+      { id: 5, slug: "tableside-activity", label: "Tableside Activity", color: "orange", icon: "activity", enabled: true, sortOrder: 5 }
     ],
     blocks: [
       { id: 1, sectionId: 1, type: "text", title: "This Month's Focus", body: "Access this month's handouts, tip sheets, and wellness resources. New content is added each month to support your physical health, mental well-being, and daily habits.", url: null, sortOrder: 1 },
@@ -232,8 +233,24 @@
     announcements: [
       { id: 2, title: "Men's Health Month — June Resources Available", body: "June is Men's Health Month. This month's resources focus on Strength, Safety, and Awareness. Check the Resources section for new tip sheets.", createdAt: "2026-06-09T01:59:52.653Z" },
       { id: 1, title: "Welcome to the Employee Wellness Hub", body: "We are excited to launch your new wellness resource center. Scan the QR code anytime to access sessions, resources, and health coaching.", createdAt: "2026-06-09T01:59:51.590Z" }
-    ]
+    ],
+    settings: {
+      appName: "Employee Wellness Hub",
+      headerSubtitle: "",
+      bannerTheme: "",
+      bannerHeadline: "",
+      bannerTagline: "",
+      labelAddToCalendar: "Add to Calendar",
+      labelView: "View",
+      labelOpenLink: "Open link",
+      labelOpenPdf: "Open PDF"
+    }
   };
+  /* WELLNESS_SEED_END */
+
+  /* WELLNESS_SEED_VERSION_START */
+  var SEED_VERSION = "2026-06-10T00:00:00.000Z";
+  /* WELLNESS_SEED_VERSION_END */
 
   var MONTH_THEMES = {
     1:  { theme: "Heart Health Month",      headline: "What's Happening in January",   tagline: "Heart · Health · You" },
@@ -252,9 +269,20 @@
 
   var COLORS = { blue: "#3b82f6", teal: "#2dd4bf", green: "#4ade80", purple: "#a78bfa", orange: "#fb923c" };
   var ADMIN_PASSWORD = "admin123";
+  var SETTINGS_DEFAULTS = {
+    appName: "Employee Wellness Hub",
+    headerSubtitle: "",
+    bannerTheme: "",
+    bannerHeadline: "",
+    bannerTagline: "",
+    labelAddToCalendar: "Add to Calendar",
+    labelView: "View",
+    labelOpenLink: "Open link",
+    labelOpenPdf: "Open PDF"
+  };
 
   /* ----------------------------- Store --------------------------------- */
-  var KEYS = { sessions: "whub_sessions", sections: "whub_sections", blocks: "whub_blocks", announcements: "whub_announcements", seeded: "whub_seeded_v1" };
+  var KEYS = { sessions: "whub_sessions", sections: "whub_sections", blocks: "whub_blocks", announcements: "whub_announcements", settings: "whub_settings", version: "whub_seed_version" };
   function safeParse(s, fb) { try { return JSON.parse(s); } catch (e) { return fb; } }
   var memory = null; // fallback when localStorage unavailable (e.g. some file:// modes)
   function lsAvailable() { try { var k = "__t"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; } catch (e) { return false; } }
@@ -269,13 +297,14 @@
     else { memory = memory || {}; memory[k] = v; }
   }
   function seedIfNeeded(force) {
-    var seeded = HAS_LS ? localStorage.getItem(KEYS.seeded) : (memory && memory[KEYS.seeded]);
-    if (force || !seeded) {
+    var stored = HAS_LS ? localStorage.getItem(KEYS.version) : (memory && memory[KEYS.version]);
+    if (force || stored !== SEED_VERSION) {
       writeKey(KEYS.sessions, clone(SEED.sessions));
       writeKey(KEYS.sections, clone(SEED.sections));
       writeKey(KEYS.blocks, clone(SEED.blocks));
       writeKey(KEYS.announcements, clone(SEED.announcements));
-      if (HAS_LS) localStorage.setItem(KEYS.seeded, "1"); else { memory = memory || {}; memory[KEYS.seeded] = "1"; }
+      writeKey(KEYS.settings, clone(SEED.settings));
+      if (HAS_LS) localStorage.setItem(KEYS.version, SEED_VERSION); else { memory = memory || {}; memory[KEYS.version] = SEED_VERSION; }
     }
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
@@ -285,7 +314,12 @@
     sections: function () { return readKey(KEYS.sections, []).slice().sort(bySort); },
     blocks: function (sectionId) { var b = readKey(KEYS.blocks, []); if (sectionId != null) b = b.filter(function (x) { return x.sectionId === sectionId; }); return b.slice().sort(bySort); },
     announcements: function () { return readKey(KEYS.announcements, []).slice().sort(function (a, b) { return (b.createdAt || "").localeCompare(a.createdAt || ""); }); },
-    save: function (kind, arr) { writeKey(KEYS[kind], arr); }
+    save: function (kind, arr) { writeKey(KEYS[kind], arr); },
+    settings: function () {
+      var s = readKey(KEYS.settings, {}); if (!s || typeof s !== "object") s = {};
+      var out = {}; for (var k in SETTINGS_DEFAULTS) { out[k] = (s[k] != null && s[k] !== "") ? s[k] : SETTINGS_DEFAULTS[k]; }
+      return out;
+    }
   };
   function bySort(a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); }
   function nextId(arr) { return arr.reduce(function (m, x) { return Math.max(m, x.id || 0); }, 0) + 1; }
@@ -408,8 +442,25 @@
     plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
     edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
-    spark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.5L21 11l-6.8 2.5L12 20l-2.2-6.5L3 11l6.8-2.5z"/></svg>'
+    spark: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.5L21 11l-6.8 2.5L12 20l-2.2-6.5L3 11l6.8-2.5z"/></svg>',
+    up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+    down: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    heart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    leaf: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-6 6-9 16-9-1 9-4 16-9 16z"/><path d="M11 20c0-5 2-9 6-12"/></svg>',
+    activity: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 6 4-12 2 6h6"/></svg>',
+    apple: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c0-2 1.5-4 4-4-.2 2.5-1.8 4-4 4z"/><path d="M12 7c-3-2-7 0-7 5 0 4 3 9 6 9 .8 0 1-.6 1-.6s.2.6 1 .6c3 0 6-5 6-9 0-5-4-7-7-5z"/></svg>',
+    book: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M19 18H6a2 2 0 0 0-2 2"/></svg>',
+    users: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+    shield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    sun: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>',
+    coffee: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><path d="M7 2v2M11 2v2"/></svg>',
+    star: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 6.3L21 10l-5 4.3L17.5 21 12 17.5 6.5 21 8 14.3 3 10l6.3-.7z"/></svg>',
+    clipboard: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>',
+    smile: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>',
+    droplet: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6 6 11a6 6 0 0 1-12 0c0-5 6-11 6-11z"/></svg>'
   };
+
+  var SECTION_ICONS = ["folder", "heart", "leaf", "activity", "apple", "book", "users", "shield", "sun", "coffee", "star", "clipboard", "smile", "droplet", "bell", "cal", "file"];
 
   /* ------------------------------ Routes ------------------------------- */
   var app = document.getElementById("app");
@@ -420,14 +471,23 @@
 
   function currentTheme() {
     var m = new Date().getMonth() + 1;
-    return MONTH_THEMES[m] || { theme: "Wellness Month", headline: "What's Happening This Month", tagline: "Health · Wellness · You" };
+    var base = MONTH_THEMES[m] || { theme: "Wellness Month", headline: "What's Happening This Month", tagline: "Health · Wellness · You" };
+    var s = DB.settings();
+    return {
+      theme: s.bannerTheme || base.theme,
+      headline: s.bannerHeadline || base.headline,
+      tagline: s.bannerTagline || base.tagline
+    };
   }
 
   function router() {
     var raw = (window.location.hash || "#/").replace(/^#\/?/, "");
     var parts = raw.split("/");
     var route = parts[0] || "";
-    document.getElementById("head-theme").textContent = currentTheme().theme;
+    var st = DB.settings();
+    var h1 = document.querySelector(".head-titles h1");
+    if (h1) h1.textContent = st.appName;
+    document.getElementById("head-theme").textContent = st.headerSubtitle || currentTheme().theme;
     window.scrollTo(0, 0);
     if (route === "section" && parts[1]) { renderSection(+parts[1]); }
     else { (routes[route] || renderHome)(); }
@@ -455,6 +515,7 @@
   /* ------------------------------- Home -------------------------------- */
   function renderHome() {
     var t = currentTheme();
+    var L = DB.settings();
     var sections = DB.sections().filter(function (s) { return s.enabled; });
     var sessions = DB.sessions();
     var ann = DB.announcements();
@@ -477,9 +538,9 @@
       var c = COLORS[s.color] || COLORS.teal;
       var card = el(
         '<div class="card tap sec-card">' +
-          '<div class="sec-dot" style="background:' + hexA(c, .16) + ";color:" + c + '">' + I.folder + "</div>" +
+          '<div class="sec-dot" style="background:' + hexA(c, .16) + ";color:" + c + '">' + (I[s.icon] || I.folder) + "</div>" +
           "<h3>" + esc(s.label) + "</h3>" +
-          '<div class="go">View ' + I.chev + "</div>" +
+          '<div class="go">' + esc(L.labelView) + " " + I.chev + "</div>" +
         "</div>"
       );
       card.onclick = function () { go("#/section/" + s.id); };
@@ -528,7 +589,7 @@
         "</div>"
       );
       var calwrap = row.querySelector(".calwrap");
-      var btn = el('<button class="btn primary">' + I.caldate + " Add to Calendar</button>");
+      var btn = el('<button class="btn primary">' + I.caldate + " " + esc(DB.settings().labelAddToCalendar) + "</button>");
       var menu = el(
         '<div class="calmenu hidden">' +
           "<button data-act=\"apple\">" + I.caldate + " Apple Calendar (.ics)</button>" +
@@ -566,7 +627,7 @@
       var n = DB.blocks(s.id).length;
       var row = el(
         '<div class="card tap" style="display:flex;align-items:center;gap:14px;margin-bottom:12px">' +
-          '<div class="sec-dot" style="background:' + hexA(c, .16) + ";color:" + c + '">' + I.folder + "</div>" +
+          '<div class="sec-dot" style="background:' + hexA(c, .16) + ";color:" + c + '">' + (I[s.icon] || I.folder) + "</div>" +
           '<div style="flex:1;min-width:0"><h3 style="margin:0;font-size:15px">' + esc(s.label) + "</h3>" +
           '<small style="color:var(--muted);font-size:12px">' + n + " item" + (n === 1 ? "" : "s") + "</small></div>" +
           '<span style="color:var(--muted)">' + I.chev + "</span>" +
@@ -578,6 +639,7 @@
   }
 
   function renderSection(id) {
+    var L = DB.settings();
     var sec = DB.sections().filter(function (s) { return s.id === id; })[0];
     app.innerHTML = "";
     var back = el('<button class="btn ghost sm" style="margin-bottom:14px;border:none;padding-left:0;color:var(--muted)">&larr; Resources</button>');
@@ -595,7 +657,7 @@
           '<a class="block" style="display:block" href="' + esc(safeUrl(b.url)) + '" target="_blank" rel="noopener">' +
             "<h4>" + esc(b.title) + "</h4>" +
             (b.body ? "<p>" + esc(b.body) + "</p>" : "") +
-            '<div class="linkrow">' + (b.type === "pdf" ? I.file : I.ext) + " " + (b.type === "pdf" ? "Open PDF" : "Open link") + "</div>" +
+            '<div class="linkrow">' + (b.type === "pdf" ? I.file : I.ext) + " " + esc(b.type === "pdf" ? L.labelOpenPdf : L.labelOpenLink) + "</div>" +
           "</a>"
         );
       } else {
@@ -650,7 +712,7 @@
 
     app.appendChild(el('<p class="page-sub">Changes save instantly to this browser.</p>'));
     var tabs = el('<div class="admin-tabs"></div>');
-    [["sessions", "Sessions"], ["sections", "Sections"], ["blocks", "Content Blocks"], ["announcements", "Announcements"], ["data", "Data"]].forEach(function (t) {
+    [["sessions", "Sessions"], ["sections", "Sections"], ["blocks", "Content Blocks"], ["announcements", "Announcements"], ["appearance", "Appearance"], ["data", "Data"]].forEach(function (t) {
       var b = el('<button class="' + (adminTab === t[0] ? "active" : "") + '">' + t[1] + "</button>");
       b.onclick = function () { adminTab = t[0]; renderAdmin(); };
       tabs.appendChild(b);
@@ -661,6 +723,7 @@
     else if (adminTab === "sections") adminSections();
     else if (adminTab === "blocks") adminBlocks();
     else if (adminTab === "announcements") adminAnnouncements();
+    else if (adminTab === "appearance") adminAppearance();
     else adminData();
   }
 
@@ -702,19 +765,33 @@
       });
   }
 
+  function moveSection(id, dir) {
+    var arr = DB.sections(); var idx = -1;
+    for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) idx = i; }
+    var j = idx + dir; if (idx < 0 || j < 0 || j >= arr.length) return;
+    var item = arr.splice(idx, 1)[0]; arr.splice(j, 0, item);
+    arr.forEach(function (x, k) { x.sortOrder = k + 1; });
+    DB.save("sections", arr); renderAdmin();
+  }
   function adminSections() {
     app.appendChild(addBtn("Add Section", function () { sectionForm(null); }));
-    DB.sections().forEach(function (s) {
-      app.appendChild(adminRow(s.label, s.color + (s.enabled ? " · enabled" : " · hidden"),
-        function () { sectionForm(s); },
-        function () { if (confirm("Delete this section and its content?")) { DB.save("sections", DB.sections().filter(function (x) { return x.id !== s.id; })); DB.save("blocks", DB.blocks().filter(function (b) { return b.sectionId !== s.id; })); renderAdmin(); } }));
+    var list = DB.sections();
+    list.forEach(function (s, i) {
+      var r = el('<div class="admin-item"><div class="ai-main"><b>' + esc(s.label) + "</b><small>" + esc(s.icon || "folder") + " · " + esc(s.color) + (s.enabled ? " · enabled" : " · hidden") + "</small></div></div>");
+      var up = el('<button class="iconbtn">' + I.up + "</button>"); up.disabled = i === 0; up.onclick = function () { moveSection(s.id, -1); };
+      var dn = el('<button class="iconbtn">' + I.down + "</button>"); dn.disabled = i === list.length - 1; dn.onclick = function () { moveSection(s.id, 1); };
+      var e = el('<button class="iconbtn">' + I.edit + "</button>"); e.onclick = function () { sectionForm(s); };
+      var d = el('<button class="iconbtn danger">' + I.trash + "</button>"); d.onclick = function () { if (confirm("Delete this section and its content?")) { DB.save("sections", DB.sections().filter(function (x) { return x.id !== s.id; })); DB.save("blocks", DB.blocks().filter(function (b) { return b.sectionId !== s.id; })); renderAdmin(); } };
+      r.appendChild(up); r.appendChild(dn); r.appendChild(e); r.appendChild(d);
+      app.appendChild(r);
     });
   }
   function sectionForm(s) {
-    var isNew = !s; s = s || { label: "", slug: "", color: "teal", enabled: true, sortOrder: 0 };
+    var isNew = !s; s = s || { label: "", slug: "", color: "teal", icon: "folder", enabled: true, sortOrder: 0 };
     openModal((isNew ? "Add" : "Edit") + " Section",
       [
         field("label", "Label", "text", s.label),
+        selectField("icon", "Icon", SECTION_ICONS, s.icon || "folder"),
         selectField("color", "Color", ["blue", "teal", "green", "purple", "orange"], s.color),
         selectField("enabled", "Visible", ["true", "false"], String(s.enabled))
       ],
@@ -722,8 +799,8 @@
         if (!vals.label) { alert("Label is required."); return false; }
         var arr = DB.sections();
         var slug = (vals.label || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        if (isNew) { arr.push({ id: nextId(arr), label: vals.label, slug: slug, color: vals.color, enabled: vals.enabled === "true", sortOrder: arr.length + 1 }); }
-        else { arr = arr.map(function (x) { return x.id === s.id ? Object.assign({}, x, { label: vals.label, color: vals.color, enabled: vals.enabled === "true" }) : x; }); }
+        if (isNew) { arr.push({ id: nextId(arr), label: vals.label, slug: slug, color: vals.color, icon: vals.icon, enabled: vals.enabled === "true", sortOrder: arr.length + 1 }); }
+        else { arr = arr.map(function (x) { return x.id === s.id ? Object.assign({}, x, { label: vals.label, color: vals.color, icon: vals.icon, enabled: vals.enabled === "true" }) : x; }); }
         DB.save("sections", arr); renderAdmin(); return true;
       });
   }
@@ -785,11 +862,71 @@
       });
   }
 
+  function adminAppearance() {
+    var s = DB.settings();
+    app.appendChild(el('<div class="banner">' + I.spark + " Customize names, the home banner, and button wording. Leave a banner field blank to use the automatic monthly theme. Section icons are set per card under the Sections tab.</div>"));
+    var card = el('<div class="card"></div>');
+    var fields = [
+      field("appName", "App name (top of every page)", "text", s.appName),
+      field("headerSubtitle", "Header subtitle (blank = monthly theme)", "text", s.headerSubtitle),
+      field("bannerTheme", "Home banner — big title (blank = monthly)", "text", s.bannerTheme),
+      field("bannerHeadline", "Home banner — small heading (blank = monthly)", "text", s.bannerHeadline),
+      field("bannerTagline", "Home banner — tagline (blank = monthly)", "text", s.bannerTagline),
+      field("labelAddToCalendar", "Button label: Add to Calendar", "text", s.labelAddToCalendar),
+      field("labelView", "Button label: section card 'View'", "text", s.labelView),
+      field("labelOpenLink", "Button label: Open link", "text", s.labelOpenLink),
+      field("labelOpenPdf", "Button label: Open PDF", "text", s.labelOpenPdf)
+    ];
+    fields.forEach(function (f) { card.appendChild(el(f)); });
+    app.appendChild(card);
+    var save = el('<button class="btn primary" style="margin-top:14px">Save appearance</button>');
+    save.onclick = function () {
+      var vals = {}; card.querySelectorAll("[data-name]").forEach(function (i) { vals[i.getAttribute("data-name")] = i.value; });
+      DB.save("settings", vals); renderAdmin();
+      alert("Appearance saved. Use the Data tab → Publish to push it live to everyone.");
+    };
+    app.appendChild(save);
+  }
+
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob); var a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  // Bake current content into a fresh index.html for publishing to the repo.
+  function exportSiteFile(btn) {
+    var label = btn ? btn.innerHTML : "";
+    if (btn) { btn.textContent = "Building file…"; btn.disabled = true; }
+    function done() { if (btn) { btn.innerHTML = label; btn.disabled = false; } }
+    fetch(window.location.href.split("#")[0], { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
+      if (html.indexOf("WELLNESS_SEED_START") === -1) { alert("Could not find the content markers in this page. Make sure the live site is using the latest index.html."); done(); return; }
+      var data = { sessions: DB.sessions(), sections: DB.sections(), blocks: DB.blocks(), announcements: DB.announcements(), settings: DB.settings() };
+      var seedJson = JSON.stringify(data, null, 2).replace(/<\/(script)/gi, "<\\/$1");
+      var seedBlock = "/* WELLNESS_SEED_START */\n  var SEED = " + seedJson + ";\n  /* WELLNESS_SEED_END */";
+      var verBlock = "/* WELLNESS_SEED_VERSION_START */\n  var SEED_VERSION = " + JSON.stringify(new Date().toISOString()) + ";\n  /* WELLNESS_SEED_VERSION_END */";
+      html = html.replace(/\/\* WELLNESS_SEED_START \*\/[\s\S]*?\/\* WELLNESS_SEED_END \*\//, function () { return seedBlock; });
+      html = html.replace(/\/\* WELLNESS_SEED_VERSION_START \*\/[\s\S]*?\/\* WELLNESS_SEED_VERSION_END \*\//, function () { return verBlock; });
+      downloadBlob(new Blob([html], { type: "text/html" }), "index.html");
+      done();
+      alert("Saved index.html with your current content baked in.\n\nNext step: upload this file to your GitHub repo and replace the existing index.html. Within about a minute, everyone who opens the site (or refreshes it) will see your changes.");
+    }).catch(function () {
+      done();
+      alert("This needs your live (https) site to work — it can't read the page when the file is opened directly from your computer.\n\nOpen your github.io address, sign in to Admin there, make your changes, then use Publish again.");
+    });
+  }
+
   function adminData() {
-    app.appendChild(el('<div class="banner">' + I.spark + " All content lives in this browser only. Export to back it up or move it to another device.</div>"));
+    app.appendChild(el('<div class="banner">' + I.spark + " Make your changes in the Admin tabs, then Publish below. Replace index.html in your GitHub repo and everyone sees the update.</div>"));
+    app.appendChild(el('<div class="section-label" style="margin-top:0">Publish to everyone</div>'));
+    var pubBtn = el('<button class="btn primary">' + I.file + " Publish: download updated index.html</button>");
+    pubBtn.onclick = function () { exportSiteFile(pubBtn); };
+    app.appendChild(pubBtn);
+    app.appendChild(el('<p style="color:var(--muted);font-size:12px;margin:8px 0 0">Upload the downloaded file to GitHub, replacing the old index.html. Everyone gets the new content on their next visit. Note: publishing replaces any unpublished local edits on other devices, so do your editing in one place.</p>'));
+
+    app.appendChild(el('<div class="section-label">Backup &amp; transfer (optional)</div>'));
     var exportBtn = el('<button class="btn">Export all content (.json)</button>');
     exportBtn.onclick = function () {
-      var data = { sessions: DB.sessions(), sections: DB.sections(), blocks: DB.blocks(), announcements: DB.announcements() };
+      var data = { sessions: DB.sessions(), sections: DB.sections(), blocks: DB.blocks(), announcements: DB.announcements(), settings: DB.settings() };
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       var url = URL.createObjectURL(blob); var x = document.createElement("a"); x.href = url; x.download = "wellness-hub-content.json"; document.body.appendChild(x); x.click(); document.body.removeChild(x); setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
     };
@@ -810,6 +947,7 @@
           if (Array.isArray(d.sections)) { DB.save("sections", d.sections); did = true; }
           if (Array.isArray(d.blocks)) { DB.save("blocks", d.blocks); did = true; }
           if (Array.isArray(d.announcements)) { DB.save("announcements", d.announcements); did = true; }
+          if (d.settings && typeof d.settings === "object") { DB.save("settings", d.settings); did = true; }
           if (!did) { alert("That file doesn't contain valid Wellness Hub content."); return; }
           alert("Content imported."); renderAdmin();
         } catch (e) { alert("Could not read that file."); }
